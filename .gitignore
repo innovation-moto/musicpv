@@ -1,0 +1,26 @@
+# 生成プロジェクト（setup.sh で自動生成）
+skills-demo/
+
+# 配布ZIPファイル
+*.zip
+
+# 環境変数（実値）
+.env
+.env.local
+**/.env
+**/.env.local
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Node.js
+node_modules/
+
+# Remotion出力
+out/
+
+# 音声・動画生成物
+public/audio/
+public/video/
+public/generated/

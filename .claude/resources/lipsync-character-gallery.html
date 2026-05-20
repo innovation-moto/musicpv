@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lipsync Character Gallery</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #0a0a0a; color: #fff; font-family: -apple-system, 'Hiragino Sans', sans-serif; }
+.hero { text-align: center; padding: 40px 20px 20px; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); border-bottom: 3px solid #4facfe; }
+.hero h1 { font-size: 2rem; margin-bottom: 8px; }
+.hero p { color: #aaa; font-size: 0.95rem; }
+.badges { margin-top: 12px; }
+.badge { display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 0.8rem; margin: 0 4px; color: #fff; }
+.badge.blue { background: #4facfe; }
+.badge.pink { background: #e94560; }
+.badge.purple { background: #764ba2; }
+.section-header { max-width: 1600px; margin: 24px auto 14px; padding: 0 20px; display: flex; align-items: center; gap: 12px; }
+.section-header h2 { font-size: 1.2rem; }
+.section-header .count { color: #888; font-size: 0.85rem; }
+.voice-tag { font-size: 0.72rem; padding: 3px 10px; border-radius: 12px; border: 1px solid; }
+.voice-tag.female { color: #f093fb; border-color: #f093fb; }
+.voice-tag.male { color: #667eea; border-color: #667eea; }
+.voice-tag.vtuber { color: #4facfe; border-color: #4facfe; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 16px; padding: 0 20px 20px; max-width: 1600px; margin: 0 auto; }
+.grid.portrait { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.card { background: #161616; border-radius: 12px; overflow: hidden; border: 2px solid #2a2a2a; transition: transform 0.2s, border-color 0.2s; cursor: pointer; position: relative; }
+.card:hover { transform: translateY(-2px); border-color: #4facfe; }
+.card.selected { border-color: #4facfe; box-shadow: 0 0 20px rgba(79,172,254,0.3); }
+.card img { width: 100%; display: block; }
+.card img.landscape { aspect-ratio: 16/9; object-fit: cover; }
+.card img.portrait-img { aspect-ratio: 9/16; object-fit: cover; }
+.check-icon { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; background: #4facfe; color: #fff; display: none; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+.card.selected .check-icon { display: flex; }
+.card-info { padding: 12px 16px; }
+.card-info .top-row { display: flex; align-items: center; gap: 10px; }
+.id-badge { color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; flex-shrink: 0; }
+.id-badge.f { background: #e94560; }
+.id-badge.m { background: #667eea; }
+.id-badge.v { background: #4facfe; }
+.card-info .desc { font-size: 0.85rem; color: #ccc; flex: 1; }
+.card-info .filename { font-size: 0.72rem; color: #555; margin-top: 4px; }
+.copy-btn { background: #222; border: 1px solid #444; color: #aaa; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; transition: all 0.2s; flex-shrink: 0; }
+.copy-btn:hover { border-color: #4facfe; color: #4facfe; }
+.copy-btn.copied { background: #4facfe; color: #111; border-color: #4facfe; }
+.divider { max-width: 1600px; margin: 16px auto; padding: 0 20px; border-bottom: 1px solid #222; }
+.toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: #4facfe; color: #111; padding: 12px 24px; border-radius: 8px; font-size: 0.9rem; font-weight: bold; transition: transform 0.3s; z-index: 100; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+.stats { text-align: center; padding: 10px 10px 30px; color: #555; font-size: 0.8rem; }
+@media (max-width: 768px) { .grid, .grid.portrait { grid-template-columns: 1fr; } .hero h1 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>リップシンク キャラクターギャラリー</h1>
+  <p>リップシンク動画用のキャラクター選択 — 画像を選んでファイル名をコピー</p>
+  <div class="badges">
+    <span class="badge pink">Podcast 9</span>
+    <span class="badge purple">VTuber 5</span>
+    <span class="badge blue">Total 14</span>
+  </div>
+</div>
+
+<div class="section-header"><h2>ポッドキャスト 女性</h2><span class="count">7</span><span class="voice-tag female">ボイス: サンプル（フリーモデル）</span></div>
+<div class="grid" id="podFemaleGrid"></div>
+<div class="divider"></div>
+<div class="section-header"><h2>ポッドキャスト 男性</h2><span class="count">2</span><span class="voice-tag male">ボイス: メイン（REFERENCE_ID）</span></div>
+<div class="grid" id="podMaleGrid"></div>
+<div class="divider"></div>
+<div class="section-header"><h2>VTuber スタイル</h2><span class="count">5パターン</span><span class="voice-tag vtuber">ボイス: パターン別</span></div>
+<div class="grid portrait" id="vtuberGrid"></div>
+<div class="stats">18 characters total</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const POD_FEMALE = [
+  { id:"F1", file:"podcast-02", desc:"デスクセットアップ / ヘッドフォン / ホームオフィス" },
+  { id:"F3", file:"pod2-02", desc:"ミッドセンチュリーデスク / SM7B / ウルトラワイドモニター" },
+  { id:"F4", file:"pod2-03", desc:"L字コーナーデスク / ミキサー / RGB LED" },
+  { id:"F5", file:"pod2-05", desc:"ガラスデスク / USBマイク / 多肉植物" },
+  { id:"F6", file:"pod2-07", desc:"天井まで本棚 / メガネ / 午後の光" },
+  { id:"F7", file:"pod2-08", desc:"レザーチェア書斎 / 地球儀 / ダークウッド" },
+  { id:"F10", file:"pod2-22", desc:"ゲーミングセットアップ / RGB / ネオン / 配信風" },
+];
+const POD_MALE = [
+  { id:"M1", file:"podcast-05", desc:"書斎 / ヘッドフォン / ダイナミックマイク / 真剣な表情" },
+  { id:"M3", file:"podcast-29", desc:"フルセットアップ全景 / デュアルモニター / 音響パネル" },
+];
+const VTUBER = [
+  { id:"A", file:"proposal-A", desc:"渋谷ギャル×ネオンポップ", detail:"金髪ギャル・ピンクメイク・チョーカー" },
+  { id:"B", file:"proposal-B", desc:"クール系OL×シネマティック", detail:"黒髪ロング・スーツ・メガネ・赤リップ" },
+  { id:"C", file:"proposal-C", desc:"ストリート系男子×グラフィティ", detail:"銀髪マッシュ・パーカー・ピアス" },
+  { id:"D", file:"proposal-D", desc:"ゴスロリ少女×ダークファンタジー", detail:"黒髪ツインテ・ゴスロリ服・薔薇モチーフ" },
+  { id:"E", file:"proposal-E", desc:"サイバーパンクAIキャスター×近未来", detail:"水色ショートヘア・光るサーキット模様" },
+];
+
+// .claude/resources/podcast-characters/ からJPGを読む（配布先でも動作）
+function imgPath(f) { return `./podcast-characters/${f}.jpg`; }
+
+function renderPodGrid(items, cid, type) {
+  document.getElementById(cid).innerHTML = items.map(item => `
+    <div class="card" onclick="sel(this,'${item.file}')">
+      <div class="check-icon">&#10003;</div>
+      <img class="landscape" src="${imgPath(item.file)}" alt="${item.desc}" loading="lazy">
+      <div class="card-info">
+        <div class="top-row">
+          <span class="id-badge ${type}">${item.id}</span>
+          <span class="desc">${item.desc}</span>
+          <button class="copy-btn" onclick="event.stopPropagation();cp(this,'${item.file}')">Copy</button>
+        </div>
+        <div class="filename">${item.file}.jpg</div>
+      </div>
+    </div>`).join("");
+}
+function renderVtuberGrid(items, cid) {
+  document.getElementById(cid).innerHTML = items.map(item => `
+    <div class="card" onclick="sel(this,'${item.id}')">
+      <div class="check-icon">&#10003;</div>
+      <img class="portrait-img" src="${imgPath(item.file)}" alt="${item.desc}" loading="lazy">
+      <div class="card-info">
+        <div class="top-row">
+          <span class="id-badge v">${item.id}</span>
+          <span class="desc">${item.desc}</span>
+          <button class="copy-btn" onclick="event.stopPropagation();cp(this,'${item.id}で')">Copy</button>
+        </div>
+        <div class="filename">${item.detail}</div>
+      </div>
+    </div>`).join("");
+}
+function sel(card, text) {
+  document.querySelectorAll(".card").forEach(c=>c.classList.remove("selected"));
+  card.classList.add("selected");
+  navigator.clipboard.writeText(text).then(()=>toast(`Copied: ${text}`));
+}
+function cp(btn, text) {
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent="Copied!"; btn.classList.add("copied");
+    toast(`Copied: ${text}`);
+    setTimeout(()=>{btn.textContent="Copy";btn.classList.remove("copied");},2000);
+  });
+}
+function toast(msg) {
+  const t=document.getElementById("toast"); t.textContent=msg;
+  t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2000);
+}
+renderPodGrid(POD_FEMALE,"podFemaleGrid","f");
+renderPodGrid(POD_MALE,"podMaleGrid","m");
+renderVtuberGrid(VTUBER,"vtuberGrid");
+</script>
+</body>
+</html>
